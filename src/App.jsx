@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { profile, story, identity, education, experiences, projects, skillGroups, languages } from './data'
 import Piano from './Piano'
 import Terminal from './Terminal'
+import { useActiveSection, useScrollMotion, useScrollReveal } from './motion'
 import './App.css'
 
 const NAV_LINKS = [
@@ -14,9 +15,21 @@ const NAV_LINKS = [
   { id: 'contact', label: 'contact' },
 ]
 
+const SECTION_IDS = ['top', 'story', 'play', 'work', 'skills', 'education', 'contact']
+
 const GROUP_COLORS = ['#c99a4b', '#4aa79c', '#6f8fc4', '#c47a63']
 
-function Nav({ onSelectTab }) {
+/** Inline style carrying the stagger delay for a revealed element. */
+function stagger(index, step = 0.08) {
+  return { '--reveal-delay': `${(index * step).toFixed(2)}s` }
+}
+
+function Nav({ onSelectTab, activeSection, activeTab }) {
+  function isActive(link) {
+    if ((link.target ?? link.id) !== activeSection) return false
+    return link.tab ? link.tab === activeTab : true
+  }
+
   return (
     <header className="nav">
       <div className="nav-inner">
@@ -34,6 +47,8 @@ function Nav({ onSelectTab }) {
               <li key={link.id}>
                 <a
                   href={`#${link.target ?? link.id}`}
+                  className={isActive(link) ? 'is-active' : undefined}
+                  aria-current={isActive(link) ? 'true' : undefined}
                   onClick={link.tab ? () => onSelectTab(link.tab) : undefined}
                 >
                   ./{link.label}
@@ -43,13 +58,14 @@ function Nav({ onSelectTab }) {
           </ul>
         </nav>
       </div>
+      <span className="nav-progress" aria-hidden="true" />
     </header>
   )
 }
 
 function IdentityCard() {
   return (
-    <aside className="identity" aria-label="Profile summary">
+    <aside className="identity" aria-label="Profile summary" data-reveal="right" style={stagger(3, 0.09)}>
       <div className="identity-bar mono">
         <span className="identity-bar-dot" aria-hidden="true" />
         ~/identity.json
@@ -57,8 +73,8 @@ function IdentityCard() {
       <pre className="identity-code mono">
         <code>
           <span className="tok-punc">{'{'}</span>
-          {identity.map((row) => (
-            <span key={row.key} className="identity-line">
+          {identity.map((row, index) => (
+            <span key={row.key} className="identity-line" style={stagger(index + 5, 0.05)}>
               {'  '}
               <span className="tok-key">&quot;{row.key}&quot;</span>
               <span className="tok-punc">: </span>
@@ -78,14 +94,22 @@ function Hero() {
     <section id="top" className="hero">
       <div className="hero-inner">
         <div className="hero-main">
-          <p className="mono hero-prompt">$ whoami</p>
+          <p className="mono hero-prompt" data-reveal style={stagger(0)}>
+            $ whoami
+          </p>
           <h1 className="hero-name">{profile.name}</h1>
 
-          <p className="mono hero-prompt hero-prompt-secondary">$ cat role.txt</p>
-          <p className="hero-role">{profile.tagline}</p>
-          <p className="mono hero-location">based in {profile.location}</p>
+          <p className="mono hero-prompt hero-prompt-secondary" data-reveal style={stagger(1)}>
+            $ cat role.txt
+          </p>
+          <p className="hero-role" data-reveal style={stagger(1.5)}>
+            {profile.tagline}
+          </p>
+          <p className="mono hero-location" data-reveal style={stagger(2)}>
+            based in {profile.location}
+          </p>
 
-          <div className="hero-actions">
+          <div className="hero-actions" data-reveal style={stagger(2.5)}>
             <a className="button button-primary" href={`mailto:${profile.email}`}>
               <IconMail />
               Get in touch
@@ -95,6 +119,13 @@ function Hero() {
               {profile.githubHandle} on GitHub
             </a>
           </div>
+
+          <a className="hero-cue mono" href="#story" data-reveal style={stagger(4)}>
+            scroll
+            <span className="hero-cue-rail" aria-hidden="true">
+              <span className="hero-cue-dot" />
+            </span>
+          </a>
         </div>
         <IdentityCard />
       </div>
@@ -106,7 +137,7 @@ function Section({ id, index, title, variant, children }) {
   return (
     <section id={id} className={`section${variant ? ` section-${variant}` : ''}`}>
       <div className="section-inner">
-        <div className="section-rail">
+        <div className="section-rail" data-reveal="left">
           <p className="mono section-index">sec {index}</p>
           <h2>{title}</h2>
         </div>
@@ -124,7 +155,11 @@ function WaveBand() {
         <span
           key={index}
           className="wave-bar"
-          style={{ '--bar-height': `${height}px`, '--bar-delay': `${index * 0.05}s` }}
+          style={{
+            '--bar-height': `${height}px`,
+            '--bar-delay': `${index * 0.05}s`,
+            '--bar-pos': (index / bars.length).toFixed(4),
+          }}
         />
       ))}
     </div>
@@ -137,25 +172,25 @@ function Story() {
       <div className="story-grid">
         <div className="story-prose">
           {story.paragraphs.map((paragraph, index) => (
-            <p key={index} className="story-paragraph">
+            <p key={index} className="story-paragraph" data-reveal style={stagger(index, 0.1)}>
               {paragraph}
             </p>
           ))}
         </div>
 
         <div className="story-aside">
-          <blockquote className="pull-quote">
+          <blockquote className="pull-quote" data-reveal="scale" style={stagger(1, 0.1)}>
             <span className="pull-quote-mark" aria-hidden="true">
               “
             </span>
             {story.pullQuote}
           </blockquote>
 
-          <div className="languages">
+          <div className="languages" data-reveal style={stagger(2, 0.1)}>
             <p className="mono field-label">languages</p>
             <div className="tag-row">
-              {languages.map((lang) => (
-                <span key={lang.name} className="tag">
+              {languages.map((lang, index) => (
+                <span key={lang.name} className="tag" data-reveal="scale" style={stagger(index + 3, 0.06)}>
                   {lang.name}
                   <span className="tag-muted">: {lang.level}</span>
                 </span>
@@ -171,11 +206,13 @@ function Story() {
 function Play() {
   return (
     <Section id="play" index="02" title="Play" variant="dark">
-      <p className="section-lede">
+      <p className="section-lede" data-reveal>
         Music is where the obsession with getting things exactly right started. Here&apos;s a small piano,
         tuned like everything else on this page until it felt right.
       </p>
-      <Piano />
+      <div data-reveal="scale" style={stagger(1, 0.12)}>
+        <Piano />
+      </div>
     </Section>
   )
 }
@@ -200,7 +237,13 @@ function Work({ activeTab, onTabChange }) {
 
   return (
     <Section id="work" index="03" title="Work">
-      <div className="tabs" role="tablist" aria-label="Experience and projects" onKeyDown={handleKeyDown}>
+      <div
+        className="tabs"
+        role="tablist"
+        aria-label="Experience and projects"
+        onKeyDown={handleKeyDown}
+        data-reveal
+      >
         {WORK_TABS.map((tab) => (
           <button
             key={tab.id}
@@ -220,12 +263,14 @@ function Work({ activeTab, onTabChange }) {
       </div>
 
       {activeTab === 'experience' ? (
-        <div role="tabpanel" id="panel-experience" aria-labelledby="tab-experience">
+        <div key="experience" role="tabpanel" id="panel-experience" aria-labelledby="tab-experience" className="work-panel">
           <ol className="timeline">
             {experiences.map((exp, index) => (
               <li
                 key={exp.title}
                 className={`timeline-item${index === experiences.length - 1 ? ' timeline-item-last' : ''}`}
+                data-reveal
+                style={stagger(index, 0.12)}
               >
                 <span className="timeline-node" aria-hidden="true" />
                 <div className="timeline-content">
@@ -244,10 +289,13 @@ function Work({ activeTab, onTabChange }) {
           </ol>
         </div>
       ) : (
-        <div role="tabpanel" id="panel-projects" aria-labelledby="tab-projects">
+        <div key="projects" role="tabpanel" id="panel-projects" aria-labelledby="tab-projects" className="work-panel">
           <div className="project-grid">
             {projects.map((project, index) => {
-              const style = { '--card-color': GROUP_COLORS[index % GROUP_COLORS.length] }
+              const style = {
+                '--card-color': GROUP_COLORS[index % GROUP_COLORS.length],
+                ...stagger(index, 0.07),
+              }
               const body = (
                 <>
                   <div className="project-head">
@@ -271,11 +319,12 @@ function Work({ activeTab, onTabChange }) {
                   href={project.url}
                   target="_blank"
                   rel="noreferrer"
+                  data-reveal="scale"
                 >
                   {body}
                 </a>
               ) : (
-                <article key={project.title} className="project-card" style={style}>
+                <article key={project.title} className="project-card" style={style} data-reveal="scale">
                   {body}
                 </article>
               )
@@ -295,15 +344,21 @@ function Skills() {
           <div
             key={group.title}
             className="skill-group"
-            style={{ '--group-color': GROUP_COLORS[index % GROUP_COLORS.length] }}
+            style={{ '--group-color': GROUP_COLORS[index % GROUP_COLORS.length], ...stagger(index, 0.1) }}
+            data-reveal
           >
             <h3 className="mono skill-group-title">
               <span className="skill-group-dot" aria-hidden="true" />
               {group.title}
             </h3>
             <div className="tag-row">
-              {group.skills.map((skill) => (
-                <span key={skill} className="tag tag-colored">
+              {group.skills.map((skill, skillIndex) => (
+                <span
+                  key={skill}
+                  className="tag tag-colored"
+                  data-reveal="scale"
+                  style={stagger(index * 2 + skillIndex, 0.035)}
+                >
                   {skill}
                 </span>
               ))}
@@ -318,7 +373,7 @@ function Skills() {
 function Education() {
   return (
     <Section id="education" index="05" title="Education">
-      <div className="education-card">
+      <div className="education-card" data-reveal="scale">
         <div>
           <h3>{education.school}</h3>
           <p className="education-degree">{education.degree}</p>
@@ -333,14 +388,14 @@ function Contact() {
   return (
     <section id="contact" className="contact">
       <div className="contact-inner">
-        <div>
+        <div data-reveal>
           <p className="mono hero-prompt">$ contact --open</p>
           <h2 className="contact-heading">Get in touch</h2>
           <p className="contact-text">
             Always open to new opportunities, collaborations, and conversations about tech, security, or music.
           </p>
         </div>
-        <div className="contact-actions">
+        <div className="contact-actions" data-reveal style={stagger(1, 0.12)}>
           <a className="button button-primary" href={`mailto:${profile.email}`}>
             <IconMail />
             {profile.email}
@@ -421,6 +476,10 @@ function App() {
   const [workTab, setWorkTab] = useState('experience')
   const [terminalOpen, setTerminalOpen] = useState(false)
 
+  useScrollMotion()
+  useScrollReveal(workTab)
+  const activeSection = useActiveSection(SECTION_IDS)
+
   const navigate = useCallback((target, tab) => {
     if (tab) setWorkTab(tab)
     const element = document.getElementById(target)
@@ -441,7 +500,7 @@ function App() {
 
   return (
     <>
-      <Nav onSelectTab={setWorkTab} />
+      <Nav onSelectTab={setWorkTab} activeSection={activeSection} activeTab={workTab} />
       <main>
         <Hero />
         <Story />

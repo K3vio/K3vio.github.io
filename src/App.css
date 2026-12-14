@@ -1227,3 +1227,298 @@
     font-size: 0.72rem;
   }
 }
+
+/* ============ scroll motion ============ */
+
+@property --scroll-progress {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --bar-pos {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
+/* Reveal primitives. The hidden state is scoped to .has-reveal, which the app
+   only adds when scripting is available and motion is welcome, so the page
+   still reads normally if either is missing. */
+
+.has-reveal [data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 24px, 0);
+  transition:
+    opacity 0.72s cubic-bezier(0.22, 0.61, 0.36, 1) var(--reveal-delay, 0s),
+    transform 0.72s cubic-bezier(0.22, 0.61, 0.36, 1) var(--reveal-delay, 0s);
+}
+
+.has-reveal [data-reveal='left'] {
+  transform: translate3d(-26px, 0, 0);
+}
+
+.has-reveal [data-reveal='right'] {
+  transform: translate3d(30px, 0, 0);
+}
+
+.has-reveal [data-reveal='scale'] {
+  transform: scale(0.955) translate3d(0, 14px, 0);
+}
+
+.has-reveal [data-reveal].is-revealed {
+  opacity: 1;
+  transform: none;
+}
+
+/* ============ nav: progress + scrolled state ============ */
+
+.nav {
+  transition: background 0.3s ease, box-shadow 0.3s ease;
+}
+
+.is-scrolled .nav {
+  background: rgba(18, 20, 26, 0.86);
+  backdrop-filter: blur(12px) saturate(1.2);
+  -webkit-backdrop-filter: blur(12px) saturate(1.2);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+}
+
+.nav-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--gold), var(--teal) 55%, var(--cyan));
+  transform: scaleX(var(--scroll-progress, 0));
+  transform-origin: left center;
+}
+
+.nav-links {
+  padding-bottom: 3px;
+}
+
+.nav-links a {
+  position: relative;
+  display: inline-block;
+  padding-bottom: 4px;
+}
+
+.nav-links a::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1.5px;
+  background: var(--cyan);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.3s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.nav-links a:hover::after,
+.nav-links a.is-active::after {
+  transform: scaleX(1);
+}
+
+.nav-links a.is-active {
+  color: var(--cyan);
+}
+
+/* ============ hero: parallax + scroll cue ============ */
+
+.hero-inner {
+  transform: translate3d(0, calc(var(--hero-shift, 0) * 1px), 0);
+  opacity: var(--hero-fade, 1);
+}
+
+.hero-cue {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+  margin-top: 2.4rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--terminal-muted);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.hero-cue:hover {
+  color: var(--cyan);
+}
+
+.hero-cue-rail {
+  position: relative;
+  width: 1px;
+  height: 36px;
+  background: linear-gradient(180deg, var(--terminal-line), transparent);
+}
+
+.hero-cue-dot {
+  position: absolute;
+  top: 0;
+  left: -2px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--cyan);
+  animation: cue-fall 2s ease-in-out infinite;
+}
+
+@keyframes cue-fall {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(31px);
+    opacity: 0;
+  }
+}
+
+/* ============ identity card: lines type in ============ */
+
+.has-reveal .identity.is-revealed .identity-line {
+  animation: line-in 0.45s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  animation-delay: var(--reveal-delay, 0s);
+}
+
+@keyframes line-in {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ============ section rail: underline draws in ============ */
+
+.has-reveal .section-rail h2::after {
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.6s cubic-bezier(0.22, 0.61, 0.36, 1) 0.22s;
+}
+
+.has-reveal .section-rail.is-revealed h2::after {
+  transform: scaleX(1);
+}
+
+/* ============ wave band: lit by reading progress ============ */
+
+.wave-bar {
+  --lit: clamp(0, calc((var(--scroll-progress, 0) - var(--bar-pos, 0)) * 24 + 0.12), 1);
+  opacity: calc(0.2 + var(--lit) * 0.8);
+  transition: opacity 0.22s linear;
+}
+
+/* ============ timeline: line and nodes draw down ============ */
+
+.has-reveal .timeline-item::before {
+  transform: scaleY(0);
+  transform-origin: top center;
+  transition: transform 0.7s cubic-bezier(0.22, 0.61, 0.36, 1) calc(var(--reveal-delay, 0s) + 0.14s);
+}
+
+.has-reveal .timeline-item.is-revealed::before {
+  transform: scaleY(1);
+}
+
+.has-reveal .timeline-node {
+  transform: rotate(45deg) scale(0);
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--reveal-delay, 0s) + 0.1s);
+}
+
+.has-reveal .timeline-item.is-revealed .timeline-node {
+  transform: rotate(45deg) scale(1);
+}
+
+/* ============ work panel: cross-fade between tabs ============ */
+
+.work-panel {
+  animation: panel-in 0.38s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ============ hover lifts (specificity clears the reveal reset) ============ */
+
+.project-card-link,
+.has-reveal .project-card-link.is-revealed {
+  transition: background 0.18s ease, box-shadow 0.22s ease, transform 0.22s ease;
+}
+
+.project-card-link:hover,
+.has-reveal .project-card-link.is-revealed:hover {
+  transform: translateY(-3px);
+}
+
+.education-card,
+.has-reveal .education-card.is-revealed {
+  transition: box-shadow 0.22s ease, transform 0.22s ease;
+}
+
+.education-card:hover,
+.has-reveal .education-card.is-revealed:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.08);
+}
+
+/* ============ scroll motion: reduced-motion overrides ============ */
+
+@media (prefers-reduced-motion: reduce) {
+  .has-reveal [data-reveal],
+  .has-reveal [data-reveal].is-revealed {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .hero-inner {
+    transform: none;
+    opacity: 1;
+  }
+
+  .hero-cue-dot,
+  .work-panel,
+  .has-reveal .identity.is-revealed .identity-line {
+    animation: none;
+  }
+
+  .nav-progress,
+  .nav-links a::after,
+  .has-reveal .section-rail h2::after,
+  .has-reveal .timeline-item::before,
+  .has-reveal .timeline-node {
+    transition: none;
+  }
+
+  .has-reveal .section-rail h2::after,
+  .has-reveal .timeline-item::before {
+    transform: none;
+  }
+
+  .has-reveal .timeline-node {
+    transform: rotate(45deg);
+  }
+}
