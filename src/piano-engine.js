@@ -14,18 +14,43 @@ export const NOTE_FREQ = {
   C5: 523.25,
 }
 
+const MIN_NOTE = 0.12
+
 let context = null
 const voices = new Map()
 
 function getContext() {
   if (!context) {
+    // On iPhone, Web Audio follows the ringer switch unless the page asks for
+    // playback, so a phone on silent would otherwise play nothing at all.
+    if (navigator.audioSession) navigator.audioSession.type = 'playback'
     const AudioContextClass = window.AudioContext || window.webkitAudioContext
     context = new AudioContextClass()
   }
-  if (context.state === 'suspended') {
-    context.resume()
+  if (context.state !== 'running') {
+    context.resume().catch(() => {})
   }
   return context
+}
+
+/**
+ * Starts audio from inside a user gesture. Browsers only let a page start
+ * sound from a gesture that counts as activation, and on touch screens the
+ * start of a tap does not count: only its end (pointerup / touchend) does.
+ * Playing one silent sample here is what fully unlocks audio on iOS Safari.
+ */
+export function unlockAudio() {
+  const ctx = getContext()
+  const buffer = ctx.createBuffer(1, 1, ctx.sampleRate)
+  const source = ctx.createBufferSource()
+  source.buffer = buffer
+  source.connect(ctx.destination)
+  source.start(0)
+  return ctx.state === 'running'
+}
+
+export function isAudioRunning() {
+  return context?.state === 'running'
 }
 
 export function noteOn(note) {
@@ -66,7 +91,7 @@ export function noteOn(note) {
     return osc
   })
 
-  voices.set(note, { oscillators, master })
+  voices.set(note, { oscillators, master, startedAt: now })
 }
 
 export function noteOff(note) {
@@ -74,10 +99,16 @@ export function noteOff(note) {
   if (!voice) return
   const ctx = getContext()
   const now = ctx.currentTime
-  voice.master.gain.cancelScheduledValues(now)
-  voice.master.gain.setValueAtTime(voice.master.gain.value, now)
-  voice.master.gain.linearRampToValueAtTime(0, now + 0.35)
-  voice.oscillators.forEach((osc) => osc.stop(now + 0.4))
+  const gain = voice.master.gain
+  // Every note sounds for at least MIN_NOTE seconds. That keeps a quick tap
+  // audible, and it matters most for the very first tap on a phone: audio only
+  // starts when the tap ends, so the release arrives while the clock is still
+  // frozen at the note's start and would otherwise silence it before it plays.
+  const releaseAt = Math.max(now, voice.startedAt + MIN_NOTE)
+  gain.cancelScheduledValues(releaseAt)
+  if (releaseAt === now) gain.setValueAtTime(gain.value, now)
+  gain.linearRampToValueAtTime(0, releaseAt + 0.35)
+  voice.oscillators.forEach((osc) => osc.stop(releaseAt + 0.4))
   voices.delete(note)
 }
 

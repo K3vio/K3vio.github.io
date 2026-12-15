@@ -1,10 +1,12 @@
 export const profile = {
   name: 'Kevin Sebastian Tukgali',
-  tagline: 'Computer Science Student, Security Engineering',
+  tagline: 'Computer Science Student, Cybersecurity',
   location: 'Sydney, Australia',
   email: 'kevin.s.t2006@gmail.com',
   github: 'https://github.com/K3vio',
   githubHandle: 'K3vio',
+  // Lives in public/. Replace that file to update the download.
+  cv: '/Kevin_Resume_2026.pdf',
 }
 
 export const story = {
@@ -13,7 +15,7 @@ export const story = {
     pursue music but fell in love with the terminal instead. I grew up with
     instruments and computers in equal measure; gaming was a huge part of my
     childhood, and it's probably where the two interests first tangled together.`,
-    `Now I'm specialising in Security Engineering with a minor in Information Systems,
+    `Now I'm specialising in Cybersecurity with a minor in Information Systems,
     picking apart systems the same way I used to pick apart chords. Experienced
     in collaborative, project-based environments through hackathons and personal
     builds, and always looking to learn through real world experience and feedback.`,
@@ -26,7 +28,7 @@ export const story = {
 export const identity = [
   { key: 'school', value: '"UNSW"', type: 'str' },
   { key: 'major', value: '"Computer Science"', type: 'str' },
-  { key: 'specialisation', value: '"Security Engineering"', type: 'str' },
+  { key: 'specialisation', value: '"Cybersecurity"', type: 'str' },
   { key: 'minor', value: '"Information Systems"', type: 'str' },
   { key: 'graduates', value: '2027', type: 'num' },
   { key: 'based_in', value: '"Sydney, AU"', type: 'str' },
@@ -35,113 +37,104 @@ export const identity = [
 ]
 
 export const education = {
-  degree: 'Bachelor of Computer Science (Security Engineering), Minor in Information Systems',
+  degree: 'Bachelor of Computer Science (Cybersecurity), Minor in Information Systems',
   school: 'University of New South Wales',
   period: '2024-2027',
 }
 
 export const experiences = [
   {
-    title: 'LifeGrain Kitchen',
+    title: 'IBM x UNSW Industry Placement (CDEV3000)',
+    period: '2027',
+    points: [
+      'AI for Everyone: Building a More Inclusive Digital Future. Selected to design AI solutions with IBM Australia that reduce bias and improve trust in AI systems.',
+    ],
+  },
+  {
+    title: 'Research Assistant, Misinformation Detection, UNSW CSE',
     period: '2026',
-    points: ['Handled food prep for the LifeGrain group.'],
+    points: [
+      'Benchmarked 6+ misinformation detectors (TF-IDF/SBERT + LR, ARG, KPL, CF-FEND) on 5 datasets for a paper on detector reliability in fact-checker triage.',
+      'Wrote Python pipelines for preprocessing, BM25 evidence retrieval (12.5k-claim LIAR-RAW), and multi-seed training and evaluation, run on a shared A6000 GPU server (Linux, SSH, tmux, CUDA).',
+    ],
+  },
+  {
+    title: 'Food Preparation, LifeGrain Kitchen',
+    period: '2026',
+    points: [
+      'Worked 8-hour shifts prepping food for a multi-site kitchen group.',
+      'Handled closing duties: cleaning, restocking and making sure the kitchen was ready for the next day.',
+    ],
+  },
+  {
+    title: 'Front and Back of House, Mamak’s Village UNSW',
+    period: '2026',
+    points: [
+      'Worked front and back of house during peak lunch and dinner rushes at a busy campus restaurant.',
+      'Served customers face to face, took orders and handled payments under time pressure.',
+    ],
+  },
+  {
+    title: 'ICON UNSW Outreach Subcommittee',
+    period: '2026',
+    points: ['Sourced and approached sponsors, and drafted outreach materials.'],
   },
   {
     title: 'Finalist, Lyra x ICON Hackathon',
     period: '2026',
-    points: [
-      'Developed a smart AI-powered calendar app that reached the top 8 teams going into the finalist rounds, hosted at LYRA’s office.',
-    ],
-  },
-  {
-    title: 'Kitchen Hand & Waitstaff, Mamak’s Village Restaurant',
-    period: '2025',
-    points: [
-      'Handled dual kitchen hand and front-of-house duties in a fast-paced restaurant, preparing food to standard while serving customers and managing enquiries.',
-    ],
+    points: ['Built FlowCalAI, an AI calendar app on the Gemini API.'],
   },
   {
     title: 'Finalist, Atlassian Case Crack',
     period: '2025',
-    points: [
-      'Competed in a team of four in a competitive case challenge, collaborating to solve real world business and tech scenarios.',
-    ],
+    points: ['Solved real-world business cases under competition.'],
   },
   {
-    title: 'Intern, Jakarta Suzuki (PT Citra Asri Buana)',
+    title: 'IT Intern, PT Citra Asri Buana (Authorised Suzuki Dealer)',
     period: '2023',
     points: [
-      'Assisted in sales operations and managed inventory data using SQL-based internal systems to track vehicle parts and stock levels.',
-      'Gained experience in database management and sales.',
-    ],
-  },
-  {
-    title: 'Discord Bot Developer',
-    period: '2022',
-    points: [
-      'Built a Python Discord bot using discord.py with automated moderation, user management, and role-based permissions across multiple servers.',
-      'Gained experience with asynchronous programming and API integration.',
-    ],
-  },
-  {
-    title: 'Finalist, World Scholars Cup Global Round',
-    period: '2020',
-    points: [
-      'Competed at Yale University, qualifying as a finalist in the debate category.',
-      'Developed skills in critical thinking, public speaking, and structured argumentation in an international academic competition.',
+      'Worked alongside the in-house IT team on day-to-day operations across the dealer’s 2 outlets.',
+      'Observed and assisted with troubleshooting staff hardware and software issues.',
+      'Maintained and verified spare parts inventory records in a SQL-based system across 12 Suzuki models.',
     ],
   },
 ]
 
 export const projects = [
   {
-    title: 'Benchmarking AI Agent Security',
-    status: 'Ongoing',
+    title: 'Nova, Self-Hosted AI Assistant',
     description:
-      'Testing whether autonomous AI agents can be tricked into executing actions against their guidelines.',
+      'A Telegram AI assistant for to-dos and scheduling in Docker, with SQLite and the Google Calendar API. Restricted to a single owner, with API tokens in a permission-locked .env, token-leaking request logs silenced, and an Uptime Kuma heartbeat for downtime alerts. The LLM layer is designed around swappable Claude/Gemini backends, least-privilege tools and prompt injection tests.',
   },
   {
-    title: 'Research Paper: AI and Misinformation',
-    status: 'Ongoing',
+    title: 'Homelab',
     description:
-      'Writing a research paper on how AI models respond to misinformation.',
+      'A ThinkPad T450s turned Ubuntu Server homelab running Nginx, Pi-hole (network-wide DNS ad blocking) and Uptime Kuma in Docker.',
   },
   {
-    title: 'LLMs Misinformation Detector',
-    description: 'Built a multi LLM misinformation analysis tool.',
+    title: 'LLM Misinformation Detector (COMP6441)',
+    description:
+      'Compared GPT, Gemini, Claude Haiku and Llama at spotting false claims in the LIAR dataset, with an evaluation pipeline (F1, AUROC, precision, recall, confusion matrices) to compare reliability.',
     url: 'https://github.com/K3vio/LLM-Misinformation-Detector',
-  },
-  {
-    title: 'Smart Meeting Summarizer',
-    description:
-      'Live meeting transcription and summarisation, built with the Mistral API.',
-    url: 'https://github.com/K3vio/MeetSumAI',
-  },
-  {
-    title: 'AI Powered Smart Calendar',
-    description:
-      'Plans meetings for users and provides scheduling suggestions. Built for the Lyra x ICON Hackathon.',
-    url: 'https://github.com/K3vio/FlowCalAI',
-  },
-  {
-    title: 'CSS Battle Certification',
-    status: 'Completed',
-    description: 'Finished the CSS Battle course.',
   },
 ]
 
 export const skillGroups = [
   {
-    title: 'Programming',
-    skills: ['C', 'JavaScript', 'Python', 'Java', 'Shell', 'SQL', 'Web Design & CSS'],
+    title: 'Languages',
+    skills: ['Python', 'Java', 'C', 'JavaScript', 'Shell', 'SQL (MySQL, SQLite)', 'LaTeX'],
   },
   {
-    title: 'Tools & Tech',
-    skills: ['Microsoft Office', 'Canva', 'Troubleshooting', 'Video Editing', 'Social Media Management'],
+    title: 'Systems & Tools',
+    skills: ['Linux', 'Docker', 'SSH', 'tmux', 'CUDA', 'Git/GitHub', 'VMs', 'React', 'REST APIs', 'Claude Code'],
   },
   {
-    title: 'Interpersonal',
-    skills: ['Customer Service', 'Teamwork', 'Communication'],
+    title: 'Security & Networking',
+    skills: ['Splunk', 'Autopsy (digital forensics)', 'Cryptography', 'Wireshark', 'TCP/IP'],
+  },
+  {
+    title: 'AI/ML',
+    skills: ['PyTorch', 'Hugging Face Transformers', 'scikit-learn', 'sentence-transformers', 'pandas', 'BM25/IR', 'LLM APIs'],
   },
   {
     title: 'Other',

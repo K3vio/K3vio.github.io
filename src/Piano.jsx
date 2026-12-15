@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { noteOn, noteOff, stopAll } from './piano-engine'
+import { noteOn, noteOff, stopAll, unlockAudio, isAudioRunning } from './piano-engine'
+
+const UNLOCK_EVENTS = ['pointerup', 'touchend', 'click', 'keydown']
 
 const WHITE_NOTES = ['C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5']
 
@@ -33,6 +35,19 @@ function Piano() {
     if (pointerNote) set.add(pointerNote)
     return set
   }, [heldKeys, pointerNote])
+
+  // Unlock audio on the first gesture the browser accepts. Capture phase, so it
+  // runs before the release handlers below and the first tap is heard.
+  useEffect(() => {
+    function handleUnlock() {
+      if (unlockAudio() || isAudioRunning()) remove()
+    }
+    function remove() {
+      UNLOCK_EVENTS.forEach((type) => window.removeEventListener(type, handleUnlock, true))
+    }
+    UNLOCK_EVENTS.forEach((type) => window.addEventListener(type, handleUnlock, true))
+    return remove
+  }, [])
 
   useEffect(() => {
     function handleKeyDown(event) {
@@ -90,7 +105,13 @@ function Piano() {
     pointerActiveRef.current = false
   }
 
-  function handlePointerDown(note) {
+  function handlePointerDown(note, event) {
+    // Touch pointers are captured by the key they start on, which would stop a
+    // finger from sliding across the keyboard. Release it so each key gets its
+    // own pointerenter, the same as with a mouse.
+    if (event.currentTarget.hasPointerCapture?.(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId)
+    }
     pointerActiveRef.current = true
     playFromPointer(note)
   }
@@ -114,7 +135,7 @@ function Piano() {
               type="button"
               aria-label={`Play ${note}`}
               className={`piano-key piano-key-white${activeNotes.has(note) ? ' is-active' : ''}`}
-              onPointerDown={() => handlePointerDown(note)}
+              onPointerDown={(event) => handlePointerDown(note, event)}
               onPointerEnter={() => handlePointerEnter(note)}
               onPointerUp={releasePointer}
             >
@@ -128,7 +149,7 @@ function Piano() {
               aria-label={`Play ${note}`}
               style={{ left: `${left}%` }}
               className={`piano-key piano-key-black${activeNotes.has(note) ? ' is-active' : ''}`}
-              onPointerDown={() => handlePointerDown(note)}
+              onPointerDown={(event) => handlePointerDown(note, event)}
               onPointerEnter={() => handlePointerEnter(note)}
               onPointerUp={releasePointer}
             >
@@ -138,8 +159,11 @@ function Piano() {
         </div>
       </div>
       <p className="piano-caption">
-        click the keys, or play with your keyboard: <span className="mono">a s d f g h j k</span> for white,{' '}
-        <span className="mono">w e t y u</span> for black.
+        <span className="piano-caption-pointer">
+          click the keys, or play with your keyboard: <span className="mono">a s d f g h j k</span> for white,{' '}
+          <span className="mono">w e t y u</span> for black.
+        </span>
+        <span className="piano-caption-touch">tap the keys, or slide a finger across them.</span>
       </p>
     </div>
   )

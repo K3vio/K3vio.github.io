@@ -27,7 +27,7 @@ const COMMANDS = [
   ['open <target>', 'cd, or "open github" / "open email"'],
   ['whoami', 'the short version'],
   ['cat <file>', 'about.txt, identity.json, contact.txt'],
-  ['projects', 'list projects, with repo links'],
+  ['projects', 'list projects'],
   ['experience', 'list experience'],
   ['skills', 'list skills'],
   ['languages', 'list spoken languages'],

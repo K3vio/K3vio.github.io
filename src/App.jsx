@@ -17,7 +17,7 @@ const NAV_LINKS = [
 
 const SECTION_IDS = ['top', 'story', 'play', 'work', 'skills', 'education', 'contact']
 
-const GROUP_COLORS = ['#c99a4b', '#4aa79c', '#6f8fc4', '#c47a63']
+const GROUP_COLORS = ['#c99a4b', '#4aa79c', '#6f8fc4', '#c47a63', '#9a7bb8']
 
 /** Inline style carrying the stagger delay for a revealed element. */
 function stagger(index, step = 0.08) {
@@ -117,6 +117,10 @@ function Hero() {
             <a className="button button-ghost" href={profile.github} target="_blank" rel="noreferrer">
               <IconGithub />
               {profile.githubHandle} on GitHub
+            </a>
+            <a className="button button-ghost" href={profile.cv} download>
+              <IconDownload />
+              Download CV
             </a>
           </div>
 
@@ -404,6 +408,10 @@ function Contact() {
             <IconGithub />
             {profile.githubHandle} on GitHub
           </a>
+          <a className="button button-ghost" href={profile.cv} download>
+            <IconDownload />
+            Download CV
+          </a>
         </div>
       </div>
     </section>
@@ -448,6 +456,16 @@ function IconArrow() {
     >
       <path d="M7 17L17 7" />
       <path d="M8 7h9v9" />
+    </svg>
+  )
+}
+
+function IconDownload() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 3v12" />
+      <path d="M7 10l5 5 5-5" />
+      <path d="M4 21h16" />
     </svg>
   )
 }

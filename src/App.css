@@ -569,6 +569,23 @@
   margin: 1.1rem 0 0;
 }
 
+.piano-caption-touch {
+  display: none;
+}
+
+/* Touch screens have no keyboard to play from, so the letter hints and the
+   keyboard instructions give way to a tap hint. */
+@media (hover: none) and (pointer: coarse) {
+  .piano-key-hint,
+  .piano-caption-pointer {
+    display: none;
+  }
+
+  .piano-caption-touch {
+    display: inline;
+  }
+}
+
 /* ============ tabs ============ */
 
 .tabs {
@@ -1216,6 +1233,17 @@
 
   .piano-keys {
     height: 170px;
+    min-width: 0;
+    padding: 6px;
+    gap: 2px;
+  }
+
+  .piano-key-black {
+    top: 6px;
+  }
+
+  .piano-key-hint {
+    font-size: 0.62rem;
   }
 
   .skill-groups,
