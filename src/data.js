@@ -93,9 +93,9 @@ export const experiences = [
     title: 'IT Intern, PT Citra Asri Buana (Authorised Suzuki Dealer)',
     period: '2023',
     points: [
-      'Worked alongside the in-house IT team on day-to-day operations across the dealer’s 2 outlets.',
+      'Worked alongside the in-house IT team on day-to-day operations.',
       'Observed and assisted with troubleshooting staff hardware and software issues.',
-      'Maintained and verified spare parts inventory records in a SQL-based system across 12 Suzuki models.',
+      'Maintained and verified spare parts inventory records in a SQL-based system across 12 Suzuki car models.',
     ],
   },
 ]
