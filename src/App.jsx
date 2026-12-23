@@ -8,14 +8,14 @@ import './App.css'
 const NAV_LINKS = [
   { id: 'story', label: 'story' },
   { id: 'play', label: 'play' },
-  { id: 'experience', label: 'experience', target: 'work', tab: 'experience' },
-  { id: 'projects', label: 'projects', target: 'work', tab: 'projects' },
+  { id: 'experience', label: 'experience', target: 'work' },
+  { id: 'projects', label: 'projects' },
   { id: 'skills', label: 'skills' },
   { id: 'education', label: 'education' },
   { id: 'contact', label: 'contact' },
 ]
 
-const SECTION_IDS = ['top', 'story', 'play', 'work', 'skills', 'education', 'contact']
+const SECTION_IDS = ['top', 'story', 'play', 'work', 'projects', 'skills', 'education', 'contact']
 
 const GROUP_COLORS = ['#c99a4b', '#4aa79c', '#6f8fc4', '#c47a63', '#9a7bb8']
 
@@ -24,10 +24,9 @@ function stagger(index, step = 0.08) {
   return { '--reveal-delay': `${(index * step).toFixed(2)}s` }
 }
 
-function Nav({ onSelectTab, activeSection, activeTab }) {
+function Nav({ activeSection }) {
   function isActive(link) {
-    if ((link.target ?? link.id) !== activeSection) return false
-    return link.tab ? link.tab === activeTab : true
+    return (link.target ?? link.id) === activeSection
   }
 
   return (
@@ -49,7 +48,6 @@ function Nav({ onSelectTab, activeSection, activeTab }) {
                   href={`#${link.target ?? link.id}`}
                   className={isActive(link) ? 'is-active' : undefined}
                   aria-current={isActive(link) ? 'true' : undefined}
-                  onClick={link.tab ? () => onSelectTab(link.tab) : undefined}
                 >
                   ./{link.label}
                 </a>
@@ -221,128 +219,86 @@ function Play() {
   )
 }
 
-const WORK_TABS = [
-  { id: 'experience', label: 'experience', count: experiences.length },
-  { id: 'projects', label: 'projects', count: projects.length },
-]
-
-function Work({ activeTab, onTabChange }) {
-  function handleKeyDown(event) {
-    const index = WORK_TABS.findIndex((tab) => tab.id === activeTab)
-    if (event.key === 'ArrowRight') {
-      event.preventDefault()
-      onTabChange(WORK_TABS[(index + 1) % WORK_TABS.length].id)
-    }
-    if (event.key === 'ArrowLeft') {
-      event.preventDefault()
-      onTabChange(WORK_TABS[(index - 1 + WORK_TABS.length) % WORK_TABS.length].id)
-    }
-  }
-
+function Work() {
   return (
     <Section id="work" index="03" title="Work">
-      <div
-        className="tabs"
-        role="tablist"
-        aria-label="Experience and projects"
-        onKeyDown={handleKeyDown}
-        data-reveal
-      >
-        {WORK_TABS.map((tab) => (
-          <button
-            key={tab.id}
-            type="button"
-            role="tab"
-            id={`tab-${tab.id}`}
-            aria-selected={activeTab === tab.id}
-            aria-controls={`panel-${tab.id}`}
-            tabIndex={activeTab === tab.id ? 0 : -1}
-            className={`tab${activeTab === tab.id ? ' is-active' : ''}`}
-            onClick={() => onTabChange(tab.id)}
+      <ol className="timeline">
+        {experiences.map((exp, index) => (
+          <li
+            key={exp.title}
+            className={`timeline-item${index === experiences.length - 1 ? ' timeline-item-last' : ''}`}
+            data-reveal
+            style={stagger(index, 0.12)}
           >
-            ./{tab.label}
-            <span className="tab-count">{tab.count}</span>
-          </button>
+            <span className="timeline-node" aria-hidden="true" />
+            <div className="timeline-content">
+              <div className="timeline-header">
+                <h3>{exp.title}</h3>
+                <span className="mono timeline-period">{exp.period}</span>
+              </div>
+              <ul className="timeline-points">
+                {exp.points.map((point) => (
+                  <li key={point}>{point}</li>
+                ))}
+              </ul>
+            </div>
+          </li>
         ))}
+      </ol>
+    </Section>
+  )
+}
+
+function Projects() {
+  return (
+    <Section id="projects" index="04" title="Projects" variant="tint">
+      <div className="project-grid">
+        {projects.map((project, index) => {
+          const style = {
+            '--card-color': GROUP_COLORS[index % GROUP_COLORS.length],
+            ...stagger(index, 0.07),
+          }
+          const body = (
+            <>
+              <div className="project-head">
+                <h3>{project.title}</h3>
+                <span className="project-meta">
+                  {project.status ? (
+                    <span className="mono project-status">{project.status}</span>
+                  ) : null}
+                  {project.url ? <IconArrow /> : null}
+                </span>
+              </div>
+              <p className="project-description">{project.description}</p>
+            </>
+          )
+
+          return project.url ? (
+            <a
+              key={project.title}
+              className="project-card project-card-link"
+              style={style}
+              href={project.url}
+              target="_blank"
+              rel="noreferrer"
+              data-reveal="scale"
+            >
+              {body}
+            </a>
+          ) : (
+            <article key={project.title} className="project-card" style={style} data-reveal="scale">
+              {body}
+            </article>
+          )
+        })}
       </div>
-
-      {activeTab === 'experience' ? (
-        <div key="experience" role="tabpanel" id="panel-experience" aria-labelledby="tab-experience" className="work-panel">
-          <ol className="timeline">
-            {experiences.map((exp, index) => (
-              <li
-                key={exp.title}
-                className={`timeline-item${index === experiences.length - 1 ? ' timeline-item-last' : ''}`}
-                data-reveal
-                style={stagger(index, 0.12)}
-              >
-                <span className="timeline-node" aria-hidden="true" />
-                <div className="timeline-content">
-                  <div className="timeline-header">
-                    <h3>{exp.title}</h3>
-                    <span className="mono timeline-period">{exp.period}</span>
-                  </div>
-                  <ul className="timeline-points">
-                    {exp.points.map((point) => (
-                      <li key={point}>{point}</li>
-                    ))}
-                  </ul>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-      ) : (
-        <div key="projects" role="tabpanel" id="panel-projects" aria-labelledby="tab-projects" className="work-panel">
-          <div className="project-grid">
-            {projects.map((project, index) => {
-              const style = {
-                '--card-color': GROUP_COLORS[index % GROUP_COLORS.length],
-                ...stagger(index, 0.07),
-              }
-              const body = (
-                <>
-                  <div className="project-head">
-                    <h3>{project.title}</h3>
-                    <span className="project-meta">
-                      {project.status ? (
-                        <span className="mono project-status">{project.status}</span>
-                      ) : null}
-                      {project.url ? <IconArrow /> : null}
-                    </span>
-                  </div>
-                  <p className="project-description">{project.description}</p>
-                </>
-              )
-
-              return project.url ? (
-                <a
-                  key={project.title}
-                  className="project-card project-card-link"
-                  style={style}
-                  href={project.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  data-reveal="scale"
-                >
-                  {body}
-                </a>
-              ) : (
-                <article key={project.title} className="project-card" style={style} data-reveal="scale">
-                  {body}
-                </article>
-              )
-            })}
-          </div>
-        </div>
-      )}
     </Section>
   )
 }
 
 function Skills() {
   return (
-    <Section id="skills" index="04" title="Skills" variant="tint">
+    <Section id="skills" index="05" title="Skills">
       <div className="skill-groups">
         {skillGroups.map((group, index) => (
           <div
@@ -376,7 +332,7 @@ function Skills() {
 
 function Education() {
   return (
-    <Section id="education" index="05" title="Education">
+    <Section id="education" index="06" title="Education" variant="tint">
       <div className="education-card" data-reveal="scale">
         <div>
           <h3>{education.school}</h3>
@@ -491,15 +447,13 @@ function TerminalLauncher({ onOpen }) {
 }
 
 function App() {
-  const [workTab, setWorkTab] = useState('experience')
   const [terminalOpen, setTerminalOpen] = useState(false)
 
   useScrollMotion()
-  useScrollReveal(workTab)
+  useScrollReveal()
   const activeSection = useActiveSection(SECTION_IDS)
 
-  const navigate = useCallback((target, tab) => {
-    if (tab) setWorkTab(tab)
+  const navigate = useCallback((target) => {
     const element = document.getElementById(target)
     if (element) element.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }, [])
@@ -518,13 +472,14 @@ function App() {
 
   return (
     <>
-      <Nav onSelectTab={setWorkTab} activeSection={activeSection} activeTab={workTab} />
+      <Nav activeSection={activeSection} />
       <main>
         <Hero />
         <Story />
         <WaveBand />
         <Play />
-        <Work activeTab={workTab} onTabChange={setWorkTab} />
+        <Work />
+        <Projects />
         <Skills />
         <Education />
         <Contact />

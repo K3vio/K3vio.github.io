@@ -13,8 +13,8 @@ import { playSequence, parseNote } from './piano-engine'
 const SECTIONS = [
   { name: 'story', target: 'story', blurb: 'how music turned into code' },
   { name: 'play', target: 'play', blurb: 'an interactive piano' },
-  { name: 'experience', target: 'work', tab: 'experience', blurb: 'where I have worked' },
-  { name: 'projects', target: 'work', tab: 'projects', blurb: 'what I have built' },
+  { name: 'experience', target: 'work', blurb: 'where I have worked' },
+  { name: 'projects', target: 'projects', blurb: 'what I have built' },
   { name: 'skills', target: 'skills', blurb: 'what I work with' },
   { name: 'education', target: 'education', blurb: 'UNSW, 2024-2027' },
   { name: 'contact', target: 'contact', blurb: 'get in touch' },
@@ -88,7 +88,7 @@ function Terminal({ open, onClose, onNavigate }) {
   }
 
   function go(section) {
-    onNavigate(section.target, section.tab)
+    onNavigate(section.target)
     return [text(`jumping to ${section.name}...`)]
   }
 

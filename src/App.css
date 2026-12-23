@@ -586,53 +586,18 @@
   }
 }
 
-/* ============ tabs ============ */
-
-.tabs {
-  display: flex;
-  gap: 0.25rem;
-  border-bottom: 1px solid var(--paper-line);
-  margin-bottom: 2.2rem;
-}
-
-.tab {
-  position: relative;
-  background: none;
-  border: none;
-  border-bottom: 2px solid transparent;
-  margin-bottom: -1px;
-  padding: 0.6rem 0.9rem;
-  font-family: var(--font-mono);
-  font-size: 0.85rem;
-  color: var(--ink-muted);
-  transition: color 0.15s ease, border-color 0.15s ease;
-}
-
-.tab:hover {
-  color: var(--ink);
-}
-
-.tab.is-active {
-  color: var(--ink);
-  border-bottom-color: var(--gold);
-}
-
-.tab-count {
-  margin-left: 0.45rem;
-  font-size: 0.72rem;
-  color: #9a9386;
-}
-
-.tab.is-active .tab-count {
-  color: var(--gold);
-}
-
 /* ============ projects ============ */
 
 .project-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.1rem;
+}
+
+/* With an odd number of projects the first one takes a full row, so the grid
+   never ends on a half-empty one. */
+.project-card:first-child:nth-last-child(odd) {
+  grid-column: 1 / -1;
 }
 
 .project-card {
@@ -1231,6 +1196,12 @@
     padding-right: 1.5rem;
   }
 
+  /* The nav wraps to two rows here, so leave room for it when a link jumps to
+     a section. */
+  .section {
+    scroll-margin-top: 48px;
+  }
+
   .piano-keys {
     height: 170px;
     min-width: 0;
@@ -1474,21 +1445,6 @@
   transform: rotate(45deg) scale(1);
 }
 
-/* ============ work panel: cross-fade between tabs ============ */
-
-.work-panel {
-  animation: panel-in 0.38s cubic-bezier(0.22, 0.61, 0.36, 1) both;
-}
-
-@keyframes panel-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
 /* ============ hover lifts (specificity clears the reveal reset) ============ */
 
 .project-card-link,
@@ -1528,7 +1484,6 @@
   }
 
   .hero-cue-dot,
-  .work-panel,
   .has-reveal .identity.is-revealed .identity-line {
     animation: none;
   }

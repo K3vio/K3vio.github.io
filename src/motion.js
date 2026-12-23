@@ -18,10 +18,9 @@ export function enableReveal() {
 }
 
 /**
- * Fades every `[data-reveal]` element in as it enters the viewport. Re-runs when
- * `scanKey` changes so panels mounted later (the work tabs) are picked up too.
+ * Fades every `[data-reveal]` element in as it enters the viewport.
  */
-export function useScrollReveal(scanKey) {
+export function useScrollReveal() {
   useEffect(() => {
     const nodes = Array.from(document.querySelectorAll('[data-reveal]:not(.is-revealed)'))
     if (nodes.length === 0) return
@@ -80,7 +79,7 @@ export function useScrollReveal(scanKey) {
       window.removeEventListener('scroll', schedule)
       observer.disconnect()
     }
-  }, [scanKey])
+  }, [])
 }
 
 /**
