@@ -7,6 +7,8 @@ export const profile = {
   githubHandle: 'K3vio',
   // Lives in public/. Replace that file to update the download.
   cv: '/Kevin_Resume_2026.pdf',
+  // Also in public/.
+  photo: '/kevin.jpg',
 }
 
 export const story = {

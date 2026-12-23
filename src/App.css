@@ -270,6 +270,15 @@
   background: var(--gold);
 }
 
+.identity-photo {
+  display: block;
+  width: 100%;
+  height: 270px;
+  object-fit: cover;
+  object-position: center 15%;
+  border-bottom: 1px solid var(--terminal-line);
+}
+
 .identity-code {
   margin: 0;
   padding: 1rem 1.1rem 1.2rem;
@@ -1331,6 +1340,15 @@
 .hero-inner {
   transform: translate3d(0, calc(var(--hero-shift, 0) * 1px), 0);
   opacity: var(--hero-fade, 1);
+}
+
+/* Stacked layout: the identity card sits below the fold, so fading by scroll
+   distance would dim it before anyone reaches it. */
+@media (max-width: 980px) {
+  .hero-inner {
+    transform: none;
+    opacity: 1;
+  }
 }
 
 .hero-cue {

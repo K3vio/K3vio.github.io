@@ -68,6 +68,13 @@ function IdentityCard() {
         <span className="identity-bar-dot" aria-hidden="true" />
         ~/identity.json
       </div>
+      <img
+        className="identity-photo"
+        src={profile.photo}
+        alt={`Portrait of ${profile.name}`}
+        width="800"
+        height="800"
+      />
       <pre className="identity-code mono">
         <code>
           <span className="tok-punc">{'{'}</span>
