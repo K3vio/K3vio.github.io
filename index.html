@@ -117,7 +117,7 @@ nav a{padding:6px 0;min-height:44px;display:flex;align-items:center}
 <section id="about"><span class="rail"></span>
 <div>
 <h2>I study computer science at UNSW, mostly the security side.</h2>
-<p>I'm in Sydney, doing a Bachelor of Computer Science (Cybersecurity) with a minor in Information Systems, 2024 to 2027. Right now I'm a research assistant in misinformation detection, and next year I start an industry placement with IBM.</p>
+<p>I'm in Sydney, doing a Bachelor of Computer Science (Cybersecurity) with a minor in Information Systems, 2024 to 2027. Right now I'm a research assistant in misinformation detection.</p>
 <div class="btns"><a class="btn main" href="/Kevin_Resume_2026.pdf" download>Download CV</a><a class="btn" href="mailto:kevin.s.t2006@gmail.com">Email me</a></div>
 </div>
 <img src="/kevin.jpg" width="800" height="800" alt="Portrait of Kevin">
@@ -130,6 +130,8 @@ nav a{padding:6px 0;min-height:44px;display:flex;align-items:center}
 .keys.done text{opacity:1}
 .tune{display:flex;flex-wrap:wrap;gap:22px 40px;align-items:center;margin-bottom:64px}
 .tune p{flex:0 1 46ch}
+.touch{display:none}
+@media(hover:none) and (pointer:coarse){.mouse{display:none}.touch{display:inline}}
 .story{display:grid;gap:22px}
 .story p{max-width:56ch}
 </style>
@@ -137,7 +139,7 @@ nav a{padding:6px 0;min-height:44px;display:flex;align-items:center}
 <svg class="art" data-kind="keys" viewBox="0 0 1200 420" aria-hidden="true"><path pathLength="1" d="M60 0 L60.0 50.0 Q60.0 60.0 70.0 60.0 L162.3 60.0 Q172.3 60.0 172.3 70.0 L172.3 225.0 Q172.3 235.0 182.3 235.0 L246.3 235.0 Q256.3 235.0 256.3 225.0 L256.3 70.0 Q256.3 60.0 266.3 60.0 L316.6 60.0 Q326.6 60.0 326.6 70.0 L326.6 225.0 Q326.6 235.0 336.6 235.0 L400.6 235.0 Q410.6 235.0 410.6 225.0 L410.6 70.0 Q410.6 60.0 420.6 60.0 L625.1 60.0 Q635.1 60.0 635.1 70.0 L635.1 225.0 Q635.1 235.0 645.1 235.0 L709.1 235.0 Q719.1 235.0 719.1 225.0 L719.1 70.0 Q719.1 60.0 729.1 60.0 L779.4 60.0 Q789.4 60.0 789.4 70.0 L789.4 225.0 Q789.4 235.0 799.4 235.0 L863.4 235.0 Q873.4 235.0 873.4 225.0 L873.4 70.0 Q873.4 60.0 883.4 60.0 L933.7 60.0 Q943.7 60.0 943.7 70.0 L943.7 225.0 Q943.7 235.0 953.7 235.0 L1017.7 235.0 Q1027.7 235.0 1027.7 225.0 L1027.7 70.0 Q1027.7 60.0 1037.7 60.0 L1130.0 60.0 Q1140.0 60.0 1140.0 70.0 L1140.0 340.0 Q1140.0 350.0 1130.0 350.0 L60 350 L60 70 L60 420"/><g id="letters"></g></svg>
 </div>
 <section><span class="rail"></span>
-<div class="tune"><p>Kevin has five letters and Tukgali has seven. An octave has five black keys and seven white ones, so my name is a piano. Go on, it plays.</p><button class="btn" id="play" type="button">Play my name</button></div>
+<div class="tune"><p>Kevin has five letters and Tukgali has seven. An octave has five black keys and seven white ones, so my name is a piano. <span class="mouse">Click the keys, or type my name on your keyboard.</span><span class="touch">Go on, tap it.</span></p><button class="btn" id="play" type="button">Play my name</button></div>
 <div class="story">
 <h2>I nearly went into music.</h2>
 <p>I grew up with instruments and computers in equal measure, and gaming is probably where the two first got tangled up. I wanted to pursue music, then fell in love with the terminal instead.</p>
@@ -297,6 +299,29 @@ play.addEventListener('click', () => {
   [...blacks, ...whites].forEach((k, i) => i ? setTimeout(tap, i * 230 + (i > 4 ? 200 : 0), k) : tap(k));
   setTimeout(() => { play.disabled = false; play.textContent = 'Play my name'; }, 3200);
 });
+
+/* typing my name plays it. K and I appear twice, so follow the order of the name;
+   pressing the same one twice in a row switches to its twin */
+const order = [...blacks, ...whites], held = new Map();
+let at = 0, last, typed = 0;
+const pick = (c) => {
+  let i = order[at % 12].ch === c ? at % 12 : order.findIndex((k) => k.ch === c);
+  if (i < 0) return;
+  if (last && last.ch === c && order[i] === last) { const twin = order.findIndex((k) => k.ch === c && k !== last); if (twin >= 0) i = twin; }
+  at = i + 1; return last = order[i];
+};
+addEventListener('keydown', (e) => {
+  if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('input,textarea')) return;
+  if (e.key === ' ' && at === 5 && performance.now() - typed < 3000) return e.preventDefault(); // the space in my name shouldn't scroll
+  const c = e.key.toUpperCase(), r = box.getBoundingClientRect();
+  if (c.length > 1 || r.bottom < 90 || r.top > innerHeight - 60) return;
+  const k = pick(c);
+  if (k) { if (held.has(e.code)) held.get(e.code).on = 0; held.set(e.code, k); typed = performance.now(); strike(k); }
+});
+const lift = (code) => { const k = held.get(code); held.delete(code); if (k && ![...held.values()].includes(k)) setTimeout(() => { if (![...held.values()].includes(k)) k.on = 0; }, 70); };
+addEventListener('keyup', (e) => lift(e.code));
+addEventListener('blur', () => [...held.keys()].forEach(lift));
+
 let moving = true;
 const springs = () => {
   if (!moving) return;
